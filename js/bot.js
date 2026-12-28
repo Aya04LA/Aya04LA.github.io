@@ -152,8 +152,8 @@ const NONE = {
 
 // Documented difficulties and measured results, in the languages the herald speaks.
 const HARD_IN = {
-  fr: { dispatch: 'Un worker bloqué peut se réveiller alors que sa tâche a été confiée à un autre. Chaque écriture vérifie donc le numéro de tentative, et un résultat tardif est rejeté.', raft: 'Les tests aléatoires n’ont pas trouvé un bug connu de l’article Raft, même après 1\u00a0500 exécutions. Il faut un scénario écrit à la main pour le montrer.', canvas: 'Un appareil dont l’horloge avance pouvait gagner tous les conflits. Les modifications datées de plus de 60 secondes dans le futur sont donc rejetées.' },
-  ar: { dispatch: 'worker اللي تبلوكا يقدر يرجع من بعد ما خدمتو تعطات لواحد آخر. داكشي علاش كل كتابة كتشيك رقم المحاولة، والنتيجة المعطلة كتلاح.', raft: 'التيستات العشوائية ما لقاوش واحد الباگ معروف من الورقة ديال Raft، واخا 1500 تجربة. باش يبان خاص سيناريو مكتوب باليد.', canvas: 'جهاز بساعة زايدة كان يقدر يربح كل تعارض، داكشي علاش التعديلات اللي سابقة بكثر من 60 ثانية كيترفضو.' },
+  fr: { dispatch: 'Un worker bloqué peut se réveiller alors que sa tâche a été confiée à un autre. Chaque écriture vérifie donc le numéro de tentative, et un résultat tardif est rejeté.', raft: 'Les tests aléatoires ne trouvent presque jamais un bug connu de l’article Raft : au mieux une fois sur 1\u00a0500 exécutions. Pour le montrer à coup sûr, il faut un scénario écrit à la main.', canvas: 'Un appareil dont l’horloge avance pouvait gagner tous les conflits. Les modifications datées de plus de 60 secondes dans le futur sont donc rejetées.' },
+  ar: { dispatch: 'worker اللي تبلوكا يقدر يرجع من بعد ما خدمتو تعطات لواحد آخر. داكشي علاش كل كتابة كتشيك رقم المحاولة، والنتيجة المعطلة كتلاح.', raft: 'التيستات العشوائية تقريبا عمرهم ما كيلقاو واحد الباگ معروف من الورقة ديال Raft: مرة وحدة ف 1500 تجربة على الأكثر. باش يبان ديما خاص سيناريو مكتوب باليد.', canvas: 'جهاز بساعة زايدة كان يقدر يربح كل تعارض، داكشي علاش التعديلات اللي سابقة بكثر من 60 ثانية كيترفضو.' },
 };
 export const PROOF_AR = {
   stego: 'مع أصغر الرسائل، معادلة ديال 2003 (AUC 0.953) غلبات كاع اللي تدربو ف هاد المشروع (أحسنهم: 0.788).',

@@ -40,7 +40,7 @@ export const PROJECTS = [
   {
     id: 'stego', name: 'Hidden in Pixels', roles: ['ai'], lead: 3, pair: true,
     line: 'Detectors that find messages hidden inside images, from a simple formula to neural networks.',
-    detail: 'Aya’s half of a two-person project: a shared encoder, a classical detector, and three CNN detectors compared at different payload sizes.',
+    detail: 'Aya’s half of a two-person project: a shared encoder, a classical detector, and three CNN detectors, trained briefly and compared at different payload sizes.',
     proof: 'With the smallest hidden messages, a 2003 formula (AUC 0.953) beat every detector trained for this project (best: 0.788).',
     fr: 'Des détecteurs de messages cachés dans des images. Dans ce projet à deux, Aya a réalisé la partie CNN.',
     stack: ['PyTorch', 'CNN', 'Computer vision', 'Streamlit'],
@@ -50,9 +50,9 @@ export const PROJECTS = [
   {
     id: 'raft', name: 'Systems, Visualized', roles: ['systems'], lead: 2,
     line: 'Raft consensus you can break: crash servers, split the network, watch it agree again.',
-    detail: 'A real Raft implementation running in the page, with its four safety properties checked live. A second simulation shows how consistent hashing moves fewer keys when servers change.',
+    detail: 'A real Raft implementation running in the page, with its five safety properties checked live. A second simulation shows how consistent hashing moves fewer keys when servers change.',
     proof: 'Its safety rules held through 150 random runs of crashes, restarts and network splits.',
-    hard: 'Random testing missed one known bug from the Raft paper even after 1,500 runs. Showing it needs a hand-written scenario.',
+    hard: 'Random testing almost never catches one known bug from the Raft paper: at most once in 1,500 runs. Showing it every time needs a hand-written scenario.',
     fr: 'Des simulations interactives de Raft et du hachage cohérent : on arrête des serveurs, on coupe le réseau et on observe la reprise.',
     stack: ['JavaScript', 'SVG', 'Fuzz testing'],
     repo: gh('Aya04LA/systems-visualized'), demo: 'https://aya04la.github.io/systems-visualized/',
