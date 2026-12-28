@@ -1,7 +1,7 @@
 import { PROJECTS, byId } from './projects.js';
-import { answer } from './bot.js';
+import { answer, MAIL } from './bot.js';
 import { Cloth, WOOL } from './stitch.js';
-import { weave, enter, STORY, START, WIDE, END, LAST } from './scenes.js';
+import { weave, enter, STORY, PARTS, START, WIDE, END, LAST } from './scenes.js';
 import { createLoom } from './loom.js';
 import { WORLDS, HOME } from './worlds.js';
 import { RIDES } from './rides.js';
@@ -13,6 +13,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const out = (text, href, className = '') => el('a', { textContent: text, href, className, target: '_blank', rel: 'noopener noreferrer' });
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+const tab = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } } }, lost = Number(tab.get('lost')) || 0; // how often the graphics card gave up in the last minute: after three, the page goes on without the cloth
 class Spring { constructor(x, r) { this.x = this.to = x; this.v = 0; this.r = r; } step(dt) { const w = 6.2832 / this.r, d = this.x - this.to, e = Math.exp(-w * dt), k = (this.v + w * d) * dt; this.v = (this.v - w * k) * e; this.x = this.to + (d + k) * e; if (Math.abs(this.x - this.to) + Math.abs(this.v) < 0.0008) { this.x = this.to; this.v = 0; return false; } return true; } }
 
 // ---------- which language, which world ----------
@@ -21,31 +22,30 @@ let lang = one(asked.get('lang') ?? store.get('lang'), LANGS) || 'en', world = o
 if (asked.has('lang') || asked.has('world')) { store.set('lang', lang); store.set('world', world); } // a link's choice survives a reload
 let quiet = store.get('sound') === 'off', role = 'all';
 const rtl = () => lang === 'ar', music = new Music(), ids = ['start', ...STORY.map((s) => s.id), 'end'], N = ids.length;
-const PARTS = [[null, ['start'], 'ivory'], [0, ['study', 'ocp', 'dcm'], 'rose'], [1, ['job-market', 'stego', 'cognee', 'yemma', 'shinobi', 'chariot'], 'gold'], [2, ['sunflower', 'wolf'], 'leaf'], [3, ['dispatch', 'raft', 'canvas', 'ratelimiter', 'votes', 'snip'], 'sky'], [4, ['ask', 'end'], 'ivory']];
 const LEADS = PROJECTS.filter((p) => p.lead).sort((a, b) => a.lead - b.lead), partOf = (id) => PARTS.findIndex((p) => p[1].includes(id)), nameOf = (id) => byId.get(id)?.name || T.stops[id] || { ocp: 'OCP Group', dcm: 'DCM-AG' }[id], captionOf = (s) => CAPTIONS[lang]?.[s.id] || s.title;
 const address = (id) => { const q = new URLSearchParams(); if (lang !== 'en') q.set('lang', lang); if (world !== HOME[lang]) q.set('world', world); return `${location.pathname}${q.size ? `?${q}` : ''}${id && id !== 'start' ? `#${id}` : ''}`; };
 
 const hint = (e) => e.classList.toggle('more', e.scrollHeight - e.clientHeight - e.scrollTop > 6); // fades the last line while more text waits below
 // ---------- words under each picture ----------
 const NOTES = {
-  start: () => [el('h1', { textContent: T.name }), el('p', { className: 'big', textContent: T.intro }), el('p', { className: 'cue', textContent: T.cue }), el('p', { className: 'pick' }, `${T.pick} `, ...LEADS.flatMap((p) => [el('a', { href: `#${p.id}`, textContent: p.name, dir: 'ltr' }), ' ']))],
+  start: () => [el('h1', { textContent: T.name }), el('p', { className: 'big', textContent: T.intro }), el('p', { className: 'cue', textContent: T.cue }), el('p', { className: 'pick' }, `${T.pick} `, ...LEADS.flatMap((p) => [el('a', { href: `#${p.id}`, textContent: p.name, dir: 'ltr' }), ' '])), el('p', { className: 'start-links' }, el('a', { href: `mailto:${MAIL}`, textContent: T.reach }), ' ', out('GitHub', 'https://github.com/Aya04LA'), ' ', out('LinkedIn', 'https://www.linkedin.com/in/ayalaajoul/'))],
   study: () => [el('h2', { textContent: T.study[0] }), el('p', { className: 'line', textContent: T.study[1] }), el('p', { className: 'soft', textContent: T.study[2] }), el('p', { className: 'stack', dir: 'ltr', textContent: T.study[3] })],
   ocp: () => [el('h2', { textContent: 'OCP Group', dir: 'ltr' }), el('p', { className: 'line', textContent: T.ocp[0] }), el('p', { className: 'soft', textContent: T.ocp[1] }), el('p', { className: 'stack', dir: 'ltr', textContent: 'ASP.NET MVC, SQL' })],
   dcm: () => [el('h2', { textContent: 'DCM-AG', dir: 'ltr' }), el('p', { className: 'line', textContent: T.dcm[0] }), el('p', { className: 'soft', textContent: T.dcm[1] })],
   ask: () => {
     const log = el('div', { id: 'log', role: 'log', ariaLive: 'polite', tabIndex: -1 }, el('p', { textContent: T.askMe })), q = el('input', { id: 'q', autocomplete: 'off', maxLength: 200, placeholder: T.placeholder }), form = el('form', { id: 'question' }, el('label', { htmlFor: 'q', textContent: T.question }), q, el('button', { textContent: T.ask })); let last = null, spoken = lang;
-    const say = (t) => { const a = answer(t, last, spoken); spoken = a.lang; if (a.projects.length === 1) last = a.projects[0]; const refs = [...(a.links || []).map(([x, u]) => out(x, u)), ...a.projects.map((id) => el('button', { type: 'button', textContent: byId.get(id).name, onclick: () => go(id, true) }))]; log.replaceChildren(el('p', { className: 'you', textContent: t, dir: 'auto' }), el('p', { textContent: a.text, dir: 'auto', lang: a.lang }), ...(refs.length ? [el('div', { className: 'refs' }, ...refs)] : [])); log.scrollTop = 0; chips.hidden = true; };
+    const say = (t) => { const a = answer(t, last, spoken); spoken = a.lang; if (a.projects.length === 1) last = a.projects[0]; const refs = [...(a.links || []).map(([x, u]) => out(x, u)), ...a.projects.map((id) => el('button', { type: 'button', textContent: byId.get(id).name, onclick: () => go(id, true, true) }))]; log.replaceChildren(el('p', { className: 'you', textContent: t, dir: 'auto' }), el('p', { textContent: a.text, dir: 'auto', lang: a.lang }), ...(refs.length ? [el('div', { className: 'refs' }, ...refs)] : [])); log.scrollTop = 0; chips.hidden = true; };
     const chips = el('div', { id: 'chips' }, ...T.chips.map((t) => el('button', { type: 'button', textContent: t, onclick: () => { say(t); log.focus({ preventScroll: true }); } })));
     form.onsubmit = (e) => { e.preventDefault(); if (q.value.trim()) { say(q.value.trim()); q.value = ''; } };
     const more = () => { hint(log); log.tabIndex = log.scrollHeight - log.clientHeight > 6 ? 0 : -1; }; log.onscroll = more; new MutationObserver(() => requestAnimationFrame(more)).observe(log, { childList: true }); // fade the last line while more of an answer waits below
     return [log, chips, form, el('p', { className: 'fine', textContent: T.fine })];
   },
-  end: () => [el('h2', { textContent: T.end[0] }), el('p', { className: 'line', textContent: T.end[1] }), el('a', { className: 'mail', href: 'mailto:laajoulaya@gmail.com', textContent: 'laajoulaya@gmail.com', dir: 'ltr' }), el('p', { className: 'links' }, out('GitHub', 'https://github.com/Aya04LA'), out('LinkedIn', 'https://www.linkedin.com/in/ayalaajoul/'), out('Hugging Face', 'https://huggingface.co/yayALAA'))],
+  end: () => [el('h2', { textContent: T.end[0] }), el('p', { className: 'line', textContent: T.end[1] }), el('a', { className: 'mail', href: `mailto:${MAIL}`, textContent: MAIL, dir: 'ltr' }), el('p', { className: 'soft', textContent: T.askCv }), el('p', { className: 'links' }, out('GitHub', 'https://github.com/Aya04LA'), out('LinkedIn', 'https://www.linkedin.com/in/ayalaajoul/'), out('Hugging Face', 'https://huggingface.co/yayALAA'))],
 };
 const links = (p, strong = '') => [p.demo && out(T.demo, p.demo, strong), p.repo ? out(T.code, p.repo, p.demo ? '' : strong) : el('span', { textContent: T[p.repoNote] })];
 function project(p) {
   const w = told(p, lang), line = el('p', { className: 'line', textContent: w.line }), proof = w.proof && el('p', { className: 'proof', textContent: w.proof }), more = el('button', { type: 'button', textContent: T.how, ariaExpanded: 'false' });
-  more.onclick = () => { const open = more.ariaExpanded !== 'true'; more.ariaExpanded = String(open); more.textContent = open ? T.less : T.how; line.textContent = open ? w.detail : w.line; line.classList.toggle('unfolded', open); if (proof) proof.hidden = open; hint(more.closest('section')); };
+  more.onclick = () => { const open = more.ariaExpanded !== 'true'; more.ariaExpanded = String(open); more.textContent = open ? T.less : T.how; line.textContent = open ? w.detail : w.line; line.classList.toggle('unfolded', open); hint(more.closest('section')); };
   return [el('h2', { textContent: p.name, dir: 'ltr' }), line, proof, el('p', { className: 'stack', dir: 'ltr', textContent: p.stack.join(', ') }), el('div', { className: 'acts' }, ...links(p, 'first'), more)];
 }
 
@@ -94,11 +94,12 @@ function measure() {
 }
 const move = (i) => { anchor = clamp(i, 0, N - 1); scrollTo({ top: anchor * pace, behavior: 'instant' }); }; // the scroll jumps; the springs below make it a journey
 const land = (i) => sections[i]?.focus({ preventScroll: true });
-function go(id, focus = false) { const i = ids.indexOf(id); if (i < 0) return; if (hall) setHall(false); if (!loom) { $(id).scrollIntoView(); return; } move(i); if (focus) land(i); }
-document.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
+// `visit` is a deliberate click: it adds a step to the browser's history, so Back returns to where the visitor was, the hall included
+function go(id, focus = false, visit = false) { const i = ids.indexOf(id); if (i < 0) return; if (visit && (hall || i !== Math.round(where()))) { if (hall) setHall(false, true); clearTimeout(linkTimer); history.pushState(null, '', address(id)); } else if (hall) setHall(false); if (!loom) { $(id).scrollIntoView(); if (focus) land(i); return; } move(i); if (focus) land(i); }
+document.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); go(a.hash.slice(1), true, true); } });
 document.addEventListener('focusin', (e) => { const s = e.target.closest('#tale section'); if (s && loom && ids.indexOf(s.id) !== Math.round(where())) move(ids.indexOf(s.id)); });
-addEventListener('hashchange', () => go(location.hash.slice(1) || 'start', true));
-$('herald').onclick = () => { go('ask'); $('q').focus({ preventScroll: true }); };
+addEventListener('hashchange', () => { if (!history.state?.hall) go(location.hash.slice(1) || 'start', true); }); // going back to the hall keeps it open
+$('herald').onclick = () => { go('ask', false, true); $('q').focus({ preventScroll: true }); };
 
 // ---------- the hall: every project as a hanging banner ----------
 const order = (li) => { const q = byId.get(li.dataset.id); return (q.lead || 9) * 100 + ids.indexOf(q.id); };
@@ -118,7 +119,7 @@ function setHall(on, back = false) {
   $('whole').firstChild.textContent = on ? T.back : T.all; $('whole').lastChild.textContent = on ? T.backShort : T.allShort;
   if (on) { if (!back) history.pushState({ hall: true }, '', location.href); $('hall').scrollTop = 0; $('hall-title').focus({ preventScroll: true }); } else { if (!back && history.state?.hall) { closing = true; history.back(); } $('whole').focus({ preventScroll: true }); wake(); }
 }
-$('whole').onclick = () => setHall(!hall); addEventListener('popstate', () => { const ours = closing, here = ids[Math.round(where())], h = location.hash.slice(1) || 'start'; closing = false; setHall(!!history.state?.hall, true); if (!hall && (ours || h === here)) history.replaceState(null, '', address(ids[Math.round(where())])); }); // the language may have changed inside
+$('whole').onclick = () => setHall(!hall); addEventListener('popstate', () => { const ours = closing, here = ids[Math.round(where())], h = location.hash.slice(1) || 'start'; closing = false; setHall(!!history.state?.hall, true); if (hall) return; if (ours || h === here) history.replaceState(null, '', address(ids[Math.round(where())])); else go(h, true); }); // the language may have changed inside
 
 // ---------- changing language or world ----------
 for (const [id, [long, short]] of Object.entries(LANGS)) { const b = el('button', { type: 'button', lang: id, ariaLabel: long, onclick: () => id !== lang && travel(id, HOME[id]) }, el('span', { className: 'long', textContent: long }), el('span', { className: 'short', textContent: short })); b.dataset.lang = id; $('langs').append(b); }
@@ -127,7 +128,7 @@ $('world').onclick = () => openWorlds($('worlds').hidden); document.addEventList
 $('switch').addEventListener('focusout', (e) => { if (e.relatedTarget && !$('switch').contains(e.relatedTarget)) openWorlds(false); });
 addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('worlds').hidden) { openWorlds(false); $('world').focus(); } else if (hall) setHall(false); });
 function sounds() { $('sound').ariaLabel = T.music; $('sound').title = music.on ? T.soundOff : T.soundOn; $('sound').ariaPressed = String(music.on); }
-$('sound').onclick = () => { if (music.on) music.stop(); else music.play(world); quiet = !music.on; store.set('sound', quiet ? 'off' : 'on'); sounds(); };
+$('sound').onclick = () => { try { if (music.on) music.stop(); else music.play(world); } catch { /* no sound on this device */ } quiet = !music.on; store.set('sound', quiet ? 'off' : 'on'); sounds(); };
 const settleIn = () => { const i = Math.round(where()); measure(); move(i); if (hall && !hung) hang(); }; // keep wherever the visitor has got to meanwhile
 async function travel(l, w) {
   const at = Math.round(where()), open = hall; const sameTongue = l === lang; lang = l; world = w; store.set('lang', lang); store.set('world', world);
@@ -136,8 +137,8 @@ async function travel(l, w) {
   history.replaceState(history.state, '', address(ids[at])); if (!loom) { sections[at].scrollIntoView(); if (rtl()) needFont(ARABIC); page.style.setProperty('--display', rtl() ? `"${ARABIC}"` : '"Texturina"'); return; } if (open) { $('whole').firstChild.textContent = T.back; $('whole').lastChild.textContent = T.backShort; }
   await dress(); settleIn(); wake();
 }
-const loaded = new Set(['Texturina']), ARABIC = 'Aref Ruqaa';
-const needFont = async (name) => { if (!loaded.has(name)) { loaded.add(name); const file = { 'Abril Fatface': 'Abril+Fatface', Oxanium: 'Oxanium:wght@700', [ARABIC]: 'Aref+Ruqaa:wght@700&family=Markazi+Text:wght@500;600' }[name]; const l = el('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${file}&display=swap` }); await Promise.race([new Promise((r) => { l.onload = l.onerror = r; document.head.append(l); }), new Promise((r) => setTimeout(r, 2000))]); } await Promise.race([document.fonts.load(`700 40px "${name}"`, T.first + T.last).then(() => name === ARABIC && Promise.all([500, 600].map((w) => document.fonts.load(`${w} 20px "Markazi Text"`, T.first)))).catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); };
+const ARABIC = 'Aref Ruqaa';
+const needFont = async (name) => { await Promise.race([document.fonts.load(`700 40px "${name}"`, T.first + T.last).then(() => name === ARABIC && Promise.all([500, 600].map((w) => document.fonts.load(`${w} 20px "Markazi Text"`, T.first)))).catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); };
 let cloth = null, sewTimer, turn = 0, veil;
 let awaited = null; const sharp = (font) => [...document.fonts].some((f) => f.family.replace(/["']/g, '') === font && f.status === 'loaded');
 async function dress() { // hang a cloth for this language and world, and sew it from where the visitor stands
@@ -195,16 +196,16 @@ let restTimer; const rest = () => { clearTimeout(restTimer); restTimer = setTime
   const f = document.activeElement; if (f === document.body || (f?.closest('#tale section') && f.closest('#tale section') !== sections[anchor])) land(anchor); // so Tab starts from the scene on screen
 }, 150); };
 addEventListener('scroll', () => { rest(); if (calm.matches && loom && Math.round(where()) !== walk.x) { $('cloth').classList.add('dip'); setTimeout(() => $('cloth').classList.remove('dip'), 160); } wake(); }, { passive: true });
-let timer; const refit = () => { clearTimeout(timer); timer = setTimeout(() => { if (!loom) return; const i = anchor; measure(); loom.resize(); move(i); wake(); }, 90); }; addEventListener('resize', refit); document.fonts.addEventListener?.('loadingdone', () => { if (loom && awaited && sharp(awaited)) dress().then(settleIn); else refit(); }); // lettering that arrives late is sewn again in the right hand
+let timer; const refit = () => { clearTimeout(timer); timer = setTimeout(() => { if (!loom) return; if (down) { refit(); return; } /* not under a moving finger */ const i = anchor; measure(); loom.resize(); move(i); wake(); }, 90); }; addEventListener('resize', refit); document.fonts.addEventListener?.('loadingdone', () => { if (loom && awaited && sharp(awaited)) dress().then(settleIn); else refit(); }); // lettering that arrives late is sewn again in the right hand
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !calm.matches) { mx.to = e.clientX / innerWidth * 2 - 1; wake(); } });
-$('cloth').addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); }); calm.addEventListener('change', wake);
+$('cloth').addEventListener('webglcontextlost', (e) => { e.preventDefault(); tab.set('lost', lost + 1); location.reload(); }); calm.addEventListener('change', wake);
 
 // ---------- begin ----------
-speak(); history.scrollRestoration = 'manual';
+root.classList.remove('failed'); speak(); history.scrollRestoration = 'manual';
 (async () => {
   const h = location.hash.slice(1), at = Math.max(0, ids.indexOf(h));
   root.classList.add('first'); $('veil').textContent = T.name; measure(); place(at); await new Promise((r) => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 200); }); // the words are on screen before the heavy work
-  try { loom = await createLoom($('cloth'), LAST); if (loom) { measure(); move(at); walk.x = walk.to = at; if (history.state?.hall) setHall(true, true); await dress(); settleIn(); } } catch (e) { console.error(e); loom = null; }
-  if (!loom) { root.classList.add('flat'); root.classList.remove('changing', 'first'); $('veil').textContent = ''; needFont(rtl() ? ARABIC : 'Texturina').then(() => page.style.setProperty('--display', rtl() ? `"${ARABIC}"` : '"Texturina"')); if (at) sections[at].scrollIntoView(); } else wake();
+  try { loom = lost < 3 ? await createLoom($('cloth'), LAST) : null; if (loom) { setTimeout(() => tab.set('lost', 0), 60000); measure(); move(at); walk.x = walk.to = at; if (history.state?.hall) setHall(true, true); await dress(); settleIn(); } } catch (e) { console.error(e); loom = null; }
+  if (!loom) { for (const s of sections) s.removeAttribute('style'); /* the plain page needs none of the cloth's positions */ root.classList.add('flat'); root.classList.remove('changing', 'first'); $('veil').textContent = ''; needFont(rtl() ? ARABIC : 'Texturina').then(() => page.style.setProperty('--display', rtl() ? `"${ARABIC}"` : '"Texturina"')); if (at) sections[at].scrollIntoView(); } else wake();
 })();
 window.__tale = { go: (i) => move(i), travel, music, sewAll() { const t = performance.now(); while (loom.sew(0, Infinity)); begun = true; root.classList.remove('changing'); return Math.round(performance.now() - t); }, settle(n = 200) { for (let i = 0; i < n; i++) { cancelAnimationFrame(raf); before = 0; frame(16.7); } return [+walk.x.toFixed(2), loom.error()]; }, ids, get rider() { return { step, pace: trot.x, face: face.x, lane, size, p }; } };

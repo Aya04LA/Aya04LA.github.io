@@ -14,9 +14,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#6d1426">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Texturina:opsz,wght@12..72,600;12..72,700&family=Grenze:wght@400;500;600&display=swap">
+<link rel="canonical" href="https://aya04la.github.io/">
 <link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Aya Laajoul","url":"https://aya04la.github.io/","email":"mailto:laajoulaya@gmail.com","jobTitle":"AI and machine learning engineering student","sameAs":["https://github.com/Aya04LA","https://www.linkedin.com/in/ayalaajoul/"]}</script>
+<script>
+// If a file of the tapestry fails to load, show the plain page below instead of an empty one.
+(function () {
+  var plain = function () { if (!window.__tale) document.body.classList.add('failed'); };
+  addEventListener('error', plain, true);
+  addEventListener('load', function () { setTimeout(plain, 3000); });
+})();
+</script>
+<noscript><style>.changing #tale { opacity: 1; } #bar, #thread { display: none; }</style></noscript>
 </head>
 <body class="changing">
 <canvas id="cloth" aria-hidden="true"></canvas>
@@ -31,14 +40,36 @@
   </div>
   <div class="tools"><button id="whole" type="button">All projects</button><button id="herald" type="button">Ask the herald</button></div>
 </header>
-<main id="tale"></main>
+<main id="tale">
+  <!-- The page without JavaScript. js/main.js replaces it, and a test keeps it equal to js/projects.js. -->
+  <div id="plain">
+    <h1>Aya Laajoul</h1>
+    <p>Final-year AI and machine learning engineering student, looking for a six-month final-year (PFE) internship in AI, data or GenAI, in Casablanca, Rabat or Ben Guerir.</p>
+    <p><a href="mailto:laajoulaya@gmail.com">laajoulaya@gmail.com</a> · <a href="https://www.linkedin.com/in/ayalaajoul/">LinkedIn</a> · <a href="https://github.com/Aya04LA">GitHub</a></p>
+    <ul>
+    <li><a href="https://github.com/Aya04LA/job-market-morocco">Job Market Morocco</a>: A finished pipeline that read Moroccan job boards and shows which skills employers asked for. <a href="https://huggingface.co/spaces/yayALAA/job-market-morocco">Live demo</a></li>
+    <li><a href="https://github.com/Aya04LA/systems-visualized">Systems, Visualized</a>: Raft consensus you can break: crash servers, split the network, watch it agree again. <a href="https://aya04la.github.io/systems-visualized/">Live demo</a></li>
+    <li><a href="https://github.com/Aya04LA/stego-cnn">Hidden in Pixels</a>: Detectors that find messages hidden inside images, from a simple formula to neural networks. <a href="https://stego-cnn.streamlit.app">Live demo</a></li>
+    <li><a href="https://github.com/Aya04LA/job-queue">Dispatch</a>: A Postgres job queue where you can kill workers mid-job and watch the work recover.</li>
+    <li><a href="https://github.com/Aya04LA/whiteboard">Canvas</a>: A shared whiteboard that keeps working offline and merges when you reconnect.</li>
+    <li><a href="https://github.com/Aya04LA/cognee-community/tree/feature/discourse-connector">Cognee × Discourse</a>: An open-source connector that turns Discourse forum topics into searchable AI memory.</li>
+    <li><a href="https://github.com/Aya04LA/Smart-Sunflower-Farm-Monitoring-System">Smart Sunflower Farm</a>: Simulated farm sensors using five ways to communicate, gathered into one live dashboard.</li>
+    <li><a href="https://github.com/Aya04LA/ratelimiter-lab">Rate Limiter Lab</a>: Four rate-limiting algorithms facing identical traffic, side by side.</li>
+    <li><a href="https://github.com/Aya04LA/url-shortener">Snip</a>: A URL shortener that counts every click without slowing the redirect.</li>
+    <li><a href="https://github.com/Aya04LA/wolf-evidence-engine">Wolf Evidence Engine</a>: A tool that rechecks procurement findings when source files arrive late.</li>
+    <li>Chariot RL: A warehouse forklift learning to dodge a moving obstacle with Q-learning and SARSA.</li>
+    <li>Yemma: A maternal health assistant prototype in Darija, Arabic, French and English.</li>
+    <li>Shinobi HR: I contributed to a recruitment platform that uses several AI agents to help review candidates.</li>
+    <li><a href="https://github.com/Aya04LA/cats-vs-dogs-voting">Cats vs Dogs</a>: A small voting app split across five containers.</li>
+    </ul>
+  </div>
+</main>
 <div id="road" aria-hidden="true"></div>
 <nav id="thread" aria-label="Story"></nav>
 <section id="hall" aria-labelledby="hall-title" hidden>
   <div class="hall-top"><h2 id="hall-title" tabindex="-1">All projects</h2><div id="fields" role="group"></div></div>
   <ul id="banners"></ul>
 </section>
-<noscript><h1>Aya Laajoul</h1><p>Final-year AI and machine learning engineering student, looking for a six-month PFE internship in AI, data or GenAI. This tapestry needs JavaScript. The code for most projects is on <a href="https://github.com/Aya04LA">GitHub</a>.</p></noscript>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

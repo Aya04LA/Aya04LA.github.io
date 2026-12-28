@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROJECTS, ROLES } from '../js/projects.js';
-import { answer, PROOF_AR } from '../js/bot.js';
+import { answer, PROOF_AR, MAIL } from '../js/bot.js';
+import { told } from '../js/text.js';
 
 test('every project is complete and has a code link or an honest note', () => {
   assert.equal(new Set(PROJECTS.map((p) => p.id)).size, PROJECTS.length);
@@ -37,11 +38,12 @@ test('it answers technology, evidence and follow-up questions from the project d
   assert.match(answer('Which projects use Docker?').text, /Dispatch.*Sunflower/);
   assert.match(answer('Does she know Kafka?').text, /Sunflower/);
   assert.match(answer('Why should I hire Aya?').text, /140 jobs/);
-  assert.match(answer('What was the accuracy of Hidden in Pixels?').text, /No measured result/);
+  assert.match(answer('What was the accuracy of Hidden in Pixels?').text, /0\.953.*0\.788/);
+  assert.match(answer('Any results for Chariot RL?').text, /No measured result/);
   assert.match(answer('is there proof it works?', 'raft').text, /150 random runs/);
-  assert.match(answer('et la preuve ?', 'job-market', 'fr').text, /1\s085/);
+  assert.match(answer('et la preuve ?', 'job-market', 'fr').text, /600/);
   assert.match(answer('What was hard about it?', 'dispatch').text, /attempt number/);
-  assert.match(answer('Did she build it alone?', 'stego').text, /GitHub page/);
+  assert.match(answer('Did she build it alone?', 'stego').text, /Two people.*GitHub page/);
   assert.match(answer('Did she build it alone?', 'dispatch').text, /GitHub page/);
   const f = answer('Et le code ?', 'yemma', 'fr'); assert.equal(f.lang, 'fr'); assert.match(f.text, /n’est pas public/);
   assert.equal(answer('Dispatch ?', null, 'fr').lang, 'fr');
@@ -56,7 +58,7 @@ test('no phone number is published', () => {
   for (const f of ['index.html', 'js/main.js', 'js/projects.js', 'js/bot.js']) assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /\+212|\b0[5-7](?:[ .-]?\d{2}){4}\b/);
 });
 
-test('the herald admits there is no published CNN accuracy', () => { const a = answer('How accurate is the CNN?'); assert.deepEqual(a.projects, ['stego']); assert.ok(!/\d+\s?%/.test(a.text)); assert.ok(!a.unknown); });
+test('the herald gives the honest result for the CNN', () => { const a = answer('How accurate is the CNN?'); assert.deepEqual(a.projects, ['stego']); assert.match(a.text, /beat every detector trained/); });
 
 test('questions that were once unanswered or misread', () => {
   const Q = [['When does she graduate?', 'en', /2027/], ['Quand sera-t-elle diplômée ?', 'fr', /2027/], ['امتى غادي تخرج؟', 'ar', /2027/], ['Tell me about the internship at DCM', 'en', /Mender/], ['Tell me about the internship at OCP', 'en', /inventory/], ['Où a-t-elle fait son stage ?', 'fr', /DCM-AG.*OCP/], ['أين قامت آية بالتدريب؟', 'ar', /DCM-AG/], ['fin dart stage?', 'ar', /DCM-AG/],
@@ -71,6 +73,22 @@ test('questions that were once unanswered or misread', () => {
 });
 
 test('questions that were once answered off topic', () => {
-  for (const [q, r, last] of [['Did she use AI to write this code?', /isn’t covered/, 'shinobi'], ['What is her weakest skill?', /isn’t covered/], ['Tell me about the hardest bug she solved', /attempt number/, 'shinobi'], ['How accurate is the steganography model?', /No measured result/], ['What is a PFE?', /projet de fin/], ['Is she willing to relocate to France?', /anywhere else/], ['What did she personally build in Shinobi HR?', /exact part/], ['What was hard about Raft?', /1,500/], ['What was the hardest bug in Raft?', /1,500/], ['What is her best skill?', /Python/]]) assert.match(answer(q, last || null).text, r, q);
+  for (const [q, r, last] of [['Did she use AI to write this code?', /isn’t covered/, 'shinobi'], ['What is her weakest skill?', /isn’t covered/], ['Tell me about the hardest bug she solved', /attempt number/, 'shinobi'], ['How accurate is the steganography model?', /0\.953/], ['What is a PFE?', /projet de fin/], ['Is she willing to relocate to France?', /anywhere else/], ['What did she personally build in Shinobi HR?', /exact part/], ['What was hard about Raft?', /1,500/], ['What was the hardest bug in Raft?', /1,500/], ['What is her best skill?', /Python/]]) assert.match(answer(q, last || null).text, r, q);
 });
 test('label classes that hide on phones are only used for header labels', () => { const m = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8'); assert.doesNotMatch(m, /classList\.\w+\('(long|short)'/); });
+
+test('questions a judge asked that went wrong', () => {
+  const Q = [['Is Shinobi open source?', /Shinobi HR.*isn’t public/], ['Has she got experience with React?', /React isn’t mentioned/], ['Does she have AWS experience?', /AWS isn’t mentioned/], ['Any experience in finance?', /Finance isn’t mentioned/], ['Does she have cloud experience?', /Cloud isn’t mentioned/], ['Did she use AI to build this site?', /Claude/],
+    ['Which projects have a live demo?', /Job Market Morocco.*Hidden in Pixels.*Systems, Visualized/], ['Which project uses reinforcement learning?', /Chariot/], ['Where is she based?', /Rabat/], ['Where does she live?', /Rabat/], ['Où habite-t-elle ?', /Rabat/], ['أين تعيش؟', /الرباط/], ['Elle maîtrise quels langages ?', /Python/], ['chno t3ref aya?', /Python/], ['شنو الخبرة ديالها؟', /DCM-AG/],
+    ['ما هو بريدها الإلكتروني؟', /@gmail/], ['كيف أتواصل معها؟', /@gmail/], ['هل تبحث عن عمل؟', /PFE/], ['عن ماذا تبحث؟', /PFE/], ['Que fait Snip ?', /raccourcisseur/], ['Show me the code', /public code/], ['Montre-moi le code', /est public/], ['أرني الكود', /GitHub/]];
+  assert.deepEqual(Q.filter(([q, r]) => !r.test(answer(q).text)).map(([q]) => `${q} -> ${answer(q).text}`), []);
+});
+test('answers link to what they talk about', () => {
+  const links = (q, last) => answer(q, last).links.map(([, u]) => u).join(' ');
+  assert.match(links('How can I contact her?'), /mailto:.*linkedin.*github/); assert.match(links('Can I see her CV?'), /mailto:/); assert.match(links('Show me the code for Raft'), /Aya04LA\/systems-visualized/); assert.match(links('Tell me about Dispatch'), /job-queue/); assert.match(links('Show me the code'), /github\.com\/Aya04LA/);
+});
+test('the plain page says the same as the projects', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const p of PROJECTS) { assert.ok(page.includes(p.name) && page.includes(told(p, 'en').line), p.id); for (const u of [p.repo, p.demo]) if (u) assert.ok(page.includes(`href="${u}"`), u); }
+  assert.ok(page.includes(`mailto:${MAIL}`)); assert.doesNotMatch(page, /fonts\.g/);
+});

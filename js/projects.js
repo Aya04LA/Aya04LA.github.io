@@ -3,7 +3,7 @@
 // TO ADD A DEPLOYED LINK: put its https URL in `demo`. The "Live demo" button appears by itself.
 // `repo: null` needs a `repoNote`: 'noCode' or 'later'. `lead` hangs a project first, on a large banner.
 // `proof` is one result taken from the project's own README or data. Never estimate one.
-// `hard` is a documented difficulty, used by the chatbot.
+// `hard` is a documented difficulty, used by the chatbot. `pair` marks a project made by two people.
 // Each project also needs a scene with the same id in scenes.js, and its French and Arabic text in text.js.
 
 export const ROLES = {
@@ -18,16 +18,16 @@ const gh = (path) => `https://github.com/${path}`;
 export const PROJECTS = [
   {
     id: 'job-market', name: 'Job Market Morocco', roles: ['ai', 'data'], lead: 1,
-    line: 'A weekly pipeline that reads Moroccan job boards and shows which skills employers ask for.',
-    detail: 'It scrapes two job boards, extracts skills with spaCy, predicts missing sectors, and publishes a dashboard with a CV analyser and a career chatbot. GitHub Actions refreshes it every Monday.',
-    proof: 'The published dataset holds 1,085 listings and tracks 113 skills.',
-    fr: 'Un pipeline hebdomadaire qui lit les offres d’emploi marocaines, extrait les compétences demandées et alimente un tableau de bord avec analyse de CV.',
+    line: 'A finished pipeline that read Moroccan job boards and shows which skills employers asked for.',
+    detail: 'It scraped two job boards, extracted skills with spaCy, predicted missing sectors, and feeds a dashboard with a CV analyser and a career chatbot. Collection has stopped: the data is a snapshot from April 2026.',
+    proof: 'The snapshot holds 600 listings and 109 different skills.',
+    fr: 'Un pipeline terminé qui a lu des offres d’emploi marocaines, extrait les compétences demandées et alimenté un tableau de bord avec analyse de CV. Les données datent d’avril 2026.',
     stack: ['Python', 'spaCy', 'scikit-learn', 'MLflow', 'Streamlit'],
     repo: gh('Aya04LA/job-market-morocco'), demo: 'https://huggingface.co/spaces/yayALAA/job-market-morocco',
     keys: ['joblens', 'job market', 'market', 'emploi', 'spacy', 'cv analyser', 'cv analyzer', 'analyse de cv', 'scraping', 'scraper', 'mlflow', 'streamlit'],
   },
   {
-    id: 'dispatch', name: 'Dispatch', roles: ['systems'], lead: 3,
+    id: 'dispatch', name: 'Dispatch', roles: ['systems'],
     line: 'A Postgres job queue where you can kill workers mid-job and watch the work recover.',
     detail: 'Workers lease jobs instead of owning them. When a worker dies its lease expires, and another worker finishes the job.',
     proof: 'With a worker killed mid-run, all 140 jobs still completed.',
@@ -38,10 +38,11 @@ export const PROJECTS = [
     keys: ['dispatch', 'job queue', 'queue', 'postgres', 'postgresql', 'lease', 'worker'],
   },
   {
-    id: 'stego', name: 'Hidden in Pixels', roles: ['ai'],
-    line: 'Neural networks that detect messages hidden inside images.',
-    detail: 'The CNN side: a shared encoder, a classical detector, and three CNN detectors compared at different payload sizes.',
-    fr: 'Des réseaux de neurones qui détectent des messages cachés dans des images. Aya a réalisé la partie CNN.',
+    id: 'stego', name: 'Hidden in Pixels', roles: ['ai'], lead: 3, pair: true,
+    line: 'Detectors that find messages hidden inside images, from a simple formula to neural networks.',
+    detail: 'Aya’s half of a two-person project: a shared encoder, a classical detector, and three CNN detectors compared at different payload sizes.',
+    proof: 'With the smallest hidden messages, a 2003 formula (AUC 0.953) beat every detector trained for this project (best: 0.788).',
+    fr: 'Des détecteurs de messages cachés dans des images. Dans ce projet à deux, Aya a réalisé la partie CNN.',
     stack: ['PyTorch', 'CNN', 'Computer vision', 'Streamlit'],
     repo: gh('Aya04LA/stego-cnn'), demo: 'https://stego-cnn.streamlit.app',
     keys: ['stego', 'steganography', 'steganalysis', 'hidden', 'pixels', 'cnn', 'pytorch', 'computer vision', 'vision', 'image', 'images', 'deep learning'],
@@ -78,10 +79,10 @@ export const PROJECTS = [
     keys: ['cognee', 'discourse', 'connector', 'open source', 'opensource', 'contribution'],
   },
   {
-    id: 'sunflower', name: 'Smart Sunflower Farm', roles: ['data', 'systems'],
-    line: 'Farm sensors speaking five different protocols, gathered into one live dashboard.',
-    detail: 'Humidity, temperature, pH and weather services use REST, SOAP, RMI and TCP sockets. Kafka carries the alerts, and MySQL stores the history.',
-    fr: 'Une ferme connectée : des capteurs en REST, SOAP, RMI, sockets et Kafka réunis dans un seul tableau de bord.',
+    id: 'sunflower', name: 'Smart Sunflower Farm', roles: ['data', 'systems'], pair: true,
+    line: 'Simulated farm sensors using five ways to communicate, gathered into one live dashboard.',
+    detail: 'A course project by two students. Humidity, temperature, pH and weather services use REST, SOAP, RMI and TCP sockets. Kafka carries the alerts, and MySQL stores the history.',
+    fr: 'Une ferme simulée, projet de cours à deux : des capteurs en REST, SOAP, RMI, sockets et Kafka réunis dans un seul tableau de bord.',
     stack: ['Java 17', 'Kafka', 'MySQL', 'Docker'],
     repo: gh('Aya04LA/Smart-Sunflower-Farm-Monitoring-System'), demo: null,
     keys: ['sunflower', 'farm', 'iot', 'kafka', 'java', 'agriculture', 'ferme', 'capteurs', 'sensors'],
@@ -90,7 +91,7 @@ export const PROJECTS = [
     id: 'ratelimiter', name: 'Rate Limiter Lab', roles: ['systems'],
     line: 'Four rate-limiting algorithms facing identical traffic, side by side.',
     detail: 'Each check is one atomic Redis script. A boundary attack shows the fixed window letting twice the limit through while the sliding log holds.',
-    proof: '74 tests check that the Python and Redis versions make identical decisions.',
+    proof: 'Every algorithm test runs on both the Python and the Redis version, with 74 tests in all.',
     fr: 'Quatre algorithmes de limitation de débit comparés côte à côte sous le même trafic.',
     stack: ['FastAPI', 'Redis', 'Lua'],
     repo: gh('Aya04LA/ratelimiter-lab'), demo: null,
@@ -109,8 +110,8 @@ export const PROJECTS = [
   {
     id: 'wolf', name: 'Wolf Evidence Engine', roles: ['data', 'systems'],
     line: 'A tool that rechecks procurement findings when source files arrive late.',
-    detail: 'It takes in late files, recomputes the findings, flags approvals that have gone stale, and shows that replaying the same input changes nothing.',
-    fr: 'Un moteur qui recalcule les constats d’achats quand des fichiers arrivent en retard et signale les validations périmées.',
+    detail: 'It takes in late files, recomputes the findings, flags approvals that have gone stale, and shows that replaying the same input changes nothing. Built after a Casablanca hackathon on the organisers’ starter kit, with Claude as a coding assistant.',
+    fr: 'Un moteur qui recalcule les constats d’achats quand des fichiers arrivent en retard et signale les validations périmées. Construit après un hackathon à Casablanca, sur le kit de départ des organisateurs.',
     stack: ['TypeScript', 'Next.js', 'Vitest'],
     repo: gh('Aya04LA/wolf-evidence-engine'), demo: null,
     keys: ['wolf', 'evidence', 'procurement', 'typescript', 'next.js', 'nextjs'],
@@ -122,7 +123,7 @@ export const PROJECTS = [
     fr: 'Un chariot élévateur qui apprend à éviter un obstacle mobile avec Q-learning et SARSA. Projet de cours, en cours.',
     stack: ['Python', 'Q-learning', 'SARSA'],
     repo: null, repoNote: 'later', demo: null,
-    keys: ['chariot', 'reinforcement', 'rl', 'q-learning', 'sarsa', 'forklift', 'renforcement'],
+    keys: ['chariot', 'reinforcement', 'reinforcement learning', 'rl', 'q-learning', 'sarsa', 'forklift', 'renforcement'],
   },
   {
     id: 'yemma', name: 'Yemma', roles: ['ai'],
@@ -147,8 +148,8 @@ export const PROJECTS = [
   {
     id: 'votes', name: 'Cats vs Dogs', roles: ['systems'],
     line: 'A small voting app split across five containers.',
-    detail: 'A Flask page queues each vote in Redis, a worker saves it to Postgres, and a Node page shows the result. CI starts the whole stack and casts real votes.',
-    fr: 'Une petite application de vote répartie sur cinq conteneurs.',
+    detail: 'A Flask page queues each vote in Redis, a worker saves it to Postgres, and a Node page shows the result. CI starts the whole stack and casts real votes. The design follows Docker’s example-voting-app.',
+    fr: 'Une petite application de vote répartie sur cinq conteneurs, inspirée de l’example-voting-app de Docker.',
     stack: ['Flask', 'Node.js', 'Redis', 'Docker'],
     repo: gh('Aya04LA/cats-vs-dogs-voting'), demo: null,
     keys: ['cats vs dogs', 'voting', 'vote', 'microservices', 'docker', 'flask'],

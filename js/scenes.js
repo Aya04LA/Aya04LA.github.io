@@ -197,6 +197,8 @@ const GATE = {
 export const fit = (text, most, room = 236) => Math.min(most, room / text.length);
 
 // `words` holds the name and every caption in the language being sewn: { first, last, end, story: { id: caption } }
+// The thread at the bottom: [part name, its scenes in the order of STORY, colour].
+export const PARTS = [[null, ['start'], 'ivory'], [0, ['study', 'ocp', 'dcm'], 'rose'], [1, ['job-market', 'stego', 'cognee', 'yemma', 'shinobi', 'chariot'], 'gold'], [2, ['sunflower', 'wolf'], 'leaf'], [3, ['dispatch', 'raft', 'canvas', 'ratelimiter', 'votes', 'snip'], 'sky'], [4, ['ask', 'end'], 'ivory']];
 export function weave(c, font, words) {
   c.font = font; const ar = c.mirror;
   let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, K = [W.rose, W.ivory, W.gold, W.sky, W.orange];
