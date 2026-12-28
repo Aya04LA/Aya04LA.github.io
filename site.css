@@ -117,7 +117,7 @@ body[data-world=moon] { --madder: #1b1238; --night: #0d0820; --deep: 12 7 28; --
 
 /* the plain page: shown without JavaScript, or if a file of the tapestry fails to load */
 #plain { max-width: 44rem; margin: 0 auto; padding: 5rem 1.25rem 3rem; } #plain h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 600 clamp(2.6rem, 8vw, 4rem)/1.05 Texturina, serif; } #plain p { margin-top: .8rem; } #plain ul { padding: 0; margin-top: 1.2rem; list-style: none; } #plain li { margin-top: .7rem; } #plain a { text-underline-offset: .2em; } #plain li a:first-child { font-weight: 600; }
-.failed #bar, .failed #veil, .failed #thread { display: none; } .failed.changing #tale { opacity: 1; }
+.failed #bar, .failed #veil, .failed #thread { display: none; } .flat #cloth, .failed #cloth { display: none; } /* an empty cloth would cover the links */ .failed.changing #tale { opacity: 1; }
 /* room for a finger */
 @media (pointer: coarse) { .pick a, .start-links a { display: inline-block; padding: .5rem .1rem; } .acts a, .acts button, .links a, .refs > * { min-height: 2.75rem; display: inline-flex; align-items: center; } }
 .start-links { margin-top: .2rem; } .start-links a { display: inline-block; padding: .3rem .4rem; text-underline-offset: .22em; text-decoration-thickness: 1px; }

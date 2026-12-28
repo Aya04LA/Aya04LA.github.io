@@ -15,7 +15,8 @@ async function visit(path, { before, ready = 'body:not(.changing)', ...options }
   return { page, errors, outside, done: () => context.close() };
 }
 const seen = (page, selector) => page.$eval(selector, (e) => Number(getComputedStyle(e).opacity));
-const plainIsShown = async (page) => { await page.waitForSelector('.failed #plain'); await page.waitForFunction(() => getComputedStyle(document.getElementById('tale')).opacity === '1'); assert.ok(await page.locator('#plain a[href^="mailto:"]').isVisible()); assert.ok(await page.locator('#plain >> text=Dispatch').isVisible()); };
+const still = (page) => page.waitForFunction(() => getComputedStyle(document.getElementById('tale')).opacity === '1'); // faded in
+const plainIsShown = async (page) => { await page.waitForSelector('.failed #plain'); await still(page); await page.click('#plain a[href^="mailto:"]', { trial: true, timeout: 5000 }); assert.ok(await page.locator('#plain >> text=Dispatch').isVisible()); };
 
 const TESTS = {
   async 'the tapestry opens in every language, on the scene asked for, and asks nothing of other sites'() {
@@ -27,14 +28,14 @@ const TESTS = {
   },
   async 'without WebGL every project can still be read'() {
     const { page, errors, done } = await visit('', { before: (p) => p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return kind === 'webgl2' ? null : get.call(this, kind, ...rest); }; }), ready: '.flat' });
-    for (const id of ['start', 'job-market', 'end']) assert.equal(await seen(page, `#${id}`), 1, id);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways overflow'); await page.click('.pick a'); assert.ok(await page.locator('#job-market h2').isVisible()); assert.deepEqual(errors, []); await done();
+    await still(page); for (const id of ['start', 'job-market', 'end']) assert.equal(await seen(page, `#${id}`), 1, id);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways overflow'); await page.click('.pick a', { timeout: 5000 }); assert.ok(await page.locator('#job-market h2').isVisible()); assert.deepEqual(errors, []); await done();
   },
   async 'a missing or broken file leaves the plain page, not an empty one'() {
     await Promise.all([['js/music.js', { status: 404 }], ['js/main.js', { status: 404 }], ['js/main.js', { contentType: 'text/javascript', body: 'this is not JavaScript' }]].map(async ([file, answer]) => { const { page, done } = await visit('', { before: (p) => p.route(`**/${file}`, (r) => r.fulfill(answer)), ready: null }); await plainIsShown(page); await done(); }));
   },
   async 'without JavaScript the plain page shows'() {
-    const { page, done } = await visit('', { javaScriptEnabled: false, ready: null }); assert.ok(await page.locator('#plain a[href^="mailto:"]').isVisible()); await done();
+    const { page, done } = await visit('', { javaScriptEnabled: false, ready: null }); await page.click('#plain a[href^="mailto:"]', { trial: true, timeout: 5000 }); await done();
   },
   async 'a graphics card that keeps failing ends on the page without the cloth'() {
     const { page, done } = await visit('', { before: (p) => p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { const gl = get.call(this, kind, ...rest); if (kind === 'webgl2') setTimeout(() => gl.getExtension('WEBGL_lose_context').loseContext(), 200); return gl; }; }), ready: null });
