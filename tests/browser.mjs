@@ -47,6 +47,19 @@ const TESTS = {
     await page.goBack(); await page.waitForSelector('#hall:not([hidden])'); await page.goBack(); await shown('start');
     await page.click('.pick a[href="#raft"]'); await shown('raft'); await page.goBack(); await shown('start'); assert.deepEqual(errors, []); await done();
   },
+  async 'pressing Back just as the address is about to be updated still goes back'() {
+    const { page, errors, done } = await visit(''); await page.waitForTimeout(600);
+    for (let i = 0; i < 3; i++) {
+      // The page writes the address 0.4 s after it reaches a picture. Press Back, then keep it busy until that moment has passed.
+      await page.evaluate(async () => {
+        const at = (id) => Number(getComputedStyle(document.getElementById(id)).opacity) > 0.9, turn = () => new Promise((r) => setTimeout(r, 1));
+        document.querySelector('.pick a[href="#raft"]').click(); while (!at('raft')) await turn();
+        history.back(); const t = performance.now(); while (performance.now() - t < 600);
+      });
+      await page.waitForTimeout(1200); assert.equal(await page.evaluate(() => location.hash), ''); assert.equal(await seen(page, '#start'), 1);
+    }
+    assert.deepEqual(errors, []); await done();
+  },
   async 'the herald answers, with links'() {
     const { page, errors, done } = await visit('#ask'); await page.fill('#q', 'How can I contact her?'); await page.press('#q', 'Enter'); assert.equal(await page.locator('#log a[href^="mailto:"]').count(), 1); assert.deepEqual(errors, []); await done();
   },
