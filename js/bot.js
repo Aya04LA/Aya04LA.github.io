@@ -94,7 +94,7 @@ const FACTS = [
     en: 'Start with three. Job Market Morocco shows data and AI work end to end. Hidden in Pixels compares neural networks with simpler detectors. Systems, Visualized runs live in your browser. If you like backend work, add Dispatch.',
     fr: 'Commencez par trois projets : Job Market Morocco pour la data et l’IA, Hidden in Pixels pour le deep learning, et « Systems, Visualized » à essayer en direct. Côté backend, ajoutez Dispatch.',
     ar: 'بدا بهاد التلاتة: Job Market Morocco، Hidden in Pixels، و Systems Visualized. وإلا كيعجبك الباكاند، زيد Dispatch.' },
-  { id: 'team', strong: ['team project', 'team projects', 'teamwork', 'projet d equipe', 'en equipe', 'work in a team', 'in a team'], weak: ['team', 'equipe', 'collaborate', 'together'], boost: 0.6, projects: ['stego', 'sunflower', 'shinobi'],
+  { id: 'team', strong: ['team project', 'team projects', 'teamwork', 'projet d equipe', 'en equipe', 'work in a team', 'in a team'], weak: ['team', 'equipe', 'collaborate', 'together'], boost: 0.6, projects: ['stego', 'edits', 'sunflower', 'meteo', 'shinobi'],
     en: 'Hidden in Pixels and Smart Sunflower Farm were each built by two people. Aya also did two internships, at DCM-AG and OCP Group, and contributed to Shinobi HR. Each project’s GitHub page shows who worked on it.',
     fr: 'Hidden in Pixels et Smart Sunflower Farm ont chacun été réalisés à deux. Aya a aussi fait deux stages, chez DCM-AG et OCP, et a contribué à Shinobi HR. La page GitHub de chaque projet montre qui y a travaillé.',
     ar: 'Hidden in Pixels و Smart Sunflower Farm كل واحد فيهم دارو جوج ديال الناس. آية دارت حتى جوج ستاجات، ف DCM-AG و OCP، وساهمات ف Shinobi HR. الصفحة ديال كل مشروع ف GitHub كتبين شكون خدم عليه.' },
@@ -141,7 +141,9 @@ const AR = {
   sunflower: 'مزرعة محاكاة، مشروع ديال القراية ديال جوج: كابتورات كيتواصلو بخمسة ديال الطرق ف داشبورد واحد.', ratelimiter: 'أربعة ديال الخوارزميات ديال rate limiting ف مقارنة وحدة.',
   snip: 'كيقصر الروابط وكيحسب الكليكات بلا ما يتقل.', wolf: 'كيعاود يحسب نتائج المشتريات ملي كيوصلو ملفات معطلين. تصاوب من بعد واحد الهاكاثون ف كازا، على الكيت ديال المنظمين.',
   chariot: 'رافعة شوكية كتتعلم تهرب من عائق كيتحرك ب Q-learning و SARSA.', yemma: 'بروطوطيب ديال مساعد لصحة الأم بالدارجة، العربية، الفرنسية والإنجليزية.',
-  shinobi: 'منصة ديال التوظيف كتستعمل agents ديال الذكاء الاصطناعي. آية ساهمات فيها.', votes: 'أبليكاسيون صغيرة ديال التصويت مقسومة على خمسة ديال الكونتينرات، على حساب example-voting-app ديال Docker.',
+  shinobi: 'منصة ديال التوظيف كتستعمل agents ديال الذكاء الاصطناعي. آية ساهمات فيها.', edits: 'كيبين فين تبدلات الصورة: لصق، نسخ ولا مسح. مشروع ديال جوج، أداة ديال القراية ماشي دليل.', fog: 'الكاميرا كتولي مراية ديال الحمام: نفخ باش تضبب، ورسم فيها بصبعك. الصوت والصورة ما كيخرجوش من الجهاز ديالك.',
+  bankruptcy: 'كينبه للشركات اللي ف خطر ديال الإفلاس وكيبين علاش. تقريبا 4 تنبيهات من 5 غالطين.', meteo: 'محطة ديال الطقس، مشروع ديال القراية ديال جوج: آية دارت الكارط الإلكترونية، السيرفور، الداتا وموديل ديال الشتا.',
+  nimbus: 'محطة ديال الطقس ب ESP32، تقدر تجرب البرنامج ديالها على كارط افتراضية. مازال ما تصاوباتش ف الحقيقة.', vibeaudit: 'كيقلب على مشاكل السيكيريتي ف الكود: سوارت مسربين، باكيجات ما كاينينش، وقواعد بيانات محلولين.', votes: 'أبليكاسيون صغيرة ديال التصويت مقسومة على خمسة ديال الكونتينرات، على حساب example-voting-app ديال Docker.',
 };
 
 const NONE = {
@@ -158,7 +160,9 @@ const HARD_IN = {
 export const PROOF_AR = {
   stego: 'مع أصغر الرسائل، معادلة ديال 2003 (AUC 0.953) غلبات كاع اللي تدربو ف هاد المشروع (أحسنهم: 0.788).',
   'job-market': 'الداتا فيها 600 عرض و 109 مهارة مختلفة.', dispatch: 'واخا طاح worker وسط الخدمة، 140 مهمة كاملة تسالات.', raft: 'القواعد ديال الأمان صمدو ف 150 تجربة عشوائية ديال الأعطاب، إعادة التشغيل وتقطاع الشبكة.',
-  canvas: 'ف التيستات، 200 سجل عشوائي ديال التعديلات، مخلطين ومكررين، ديما عطاو نفس السبورة.', ratelimiter: 'كل تيست ديال الخوارزميات كيدوز على النسخة ديال Python وديال Redis، والمجموع 74 تيست.', snip: 'ف تجربة محلية، رابط ف الكاش جاوب ف 0.24 ميلي ثانية، مقابل 13.5 من قاعدة البيانات.', yemma: 'المرتبة التالتة ف Moustaqbaly ISMAGI 2026.',
+  canvas: 'ف التيستات، 200 سجل عشوائي ديال التعديلات، مخلطين ومكررين، ديما عطاو نفس السبورة.', ratelimiter: 'تيست صيفط 500 طلب ف دقة وحدة، ودازو غير 10 اللي مسموح بيهم.', snip: 'ف ستة ديال تيستات ديال الضغط، تحسبو 1,975,266 من 1,976,233 تحويل.', yemma: 'المرتبة التالتة ف Moustaqbaly ISMAGI 2026.',
+  edits: 'على 300 تصويرة ديال التيست، لقا 105 من 151 مبدلين، وتهم بالغلط 17 من 149 نقيين.', bankruptcy: 'على 1,364 شركة عمرو ما شافهم، لقا 37 من 44 إفلاس، مع 147 تنبيه غالط.', meteo: 'على داتا ديال الطقس القديم، موديل ديال الشتا جاب F1 ديال 0.28، مقابل 0.16 إلا قلتي ديما الشتا. نتيجة متواضعة.',
+  nimbus: 'البرنامج كيدوز 45 تيست، و27 آخرين على الكارط الافتراضية.', vibeaudit: 'على الأمثلة الصغيرة ديالو، لقا 133 من 146 مشكل، مع 0 تنبيه غالط على 65 مثال نقي.',
 };
 
 const FR = /\b(que|fait|habite|vit|voir|montre|quels|langages|et|le|la|du|un|qui|quoi|quel|quelle|quels|quelles|est|sont|elle|les|des|une|dans|pour|avec|comment|pourquoi|parle|parlez|projets?|stage|etudes|etudie|competences|ou|sur|cherche|recherche|langues?|son|sa|ses|bonjour|salut|merci|revoir|en|disponible|peut|presente|quand|moi)\b/;
@@ -202,7 +206,7 @@ const SAY = {
 };
 
 // Tools and fields people often ask about that no page here mentions. Saying so beats an answer about something else.
-const OTHERS = ['React', 'Angular', 'Vue', 'Svelte', 'AWS', 'Azure', 'GCP', 'Google Cloud', 'Cloud', 'Kubernetes', 'Terraform', 'Spark', 'Hadoop', 'Airflow', 'dbt', 'Snowflake', 'Databricks', 'TensorFlow', 'Keras', 'Django', 'Spring', 'Laravel', 'PHP', 'Rust', 'Golang', 'C++', 'C#', 'Swift', 'Kotlin', 'Flutter', 'MongoDB', 'GraphQL', 'Tableau', 'Power BI', 'Finance', 'Banking', 'Marketing'];
+const OTHERS = ['React', 'Angular', 'Vue', 'Svelte', 'AWS', 'Azure', 'GCP', 'Google Cloud', 'Cloud', 'Kubernetes', 'Terraform', 'Spark', 'Hadoop', 'Airflow', 'dbt', 'Snowflake', 'Databricks', 'TensorFlow', 'Keras', 'Django', 'Spring', 'Laravel', 'PHP', 'Rust', 'Golang', 'C++', 'C#', 'Swift', 'Kotlin', 'Flutter', 'MongoDB', 'GraphQL', 'Tableau', 'Power BI', 'Banking', 'Marketing'];
 const UNLISTED = {
   en: (t) => `${t} isn’t mentioned on this site. That isn’t a no, so please ask Aya at ${MAIL}.`,
   fr: (t) => `${t} n’est pas mentionné sur ce site. Ce n’est pas un non : demandez à Aya, ${MAIL}.`,

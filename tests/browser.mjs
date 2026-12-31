@@ -22,7 +22,7 @@ const TESTS = {
   async 'the tapestry opens in every language, on the scene asked for, and asks nothing of other sites'() {
     await Promise.all([['', 'start', 'Aya Laajoul'], ['?lang=fr#raft', 'raft', 'Un consensus'], ['?lang=ar#sunflower', 'sunflower', 'مستشعرات']].map(async ([path, id, text]) => {
       const { page, errors, outside, done } = await visit(path); await page.waitForFunction((s) => Number(getComputedStyle(document.getElementById(s)).opacity) > 0.9, id);
-      assert.ok((await page.textContent(`#${id}`)).includes(text)); assert.equal(await page.locator('#tale > section').count(), 20); assert.equal(await page.locator('#end .mail').getAttribute('href'), 'mailto:laajoulaya@gmail.com');
+      assert.ok((await page.textContent(`#${id}`)).includes(text)); assert.equal(await page.locator('#tale > section').count(), 26); assert.equal(await page.locator('#end .mail').getAttribute('href'), 'mailto:laajoulaya@gmail.com');
       assert.deepEqual(errors, []); assert.deepEqual(outside, []); await done();
     }));
   },
