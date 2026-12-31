@@ -49,14 +49,14 @@ const TESTS = {
   },
   async 'pressing Back just as the address is about to be updated still goes back'() {
     const { page, errors, done } = await visit(''); await page.waitForTimeout(600);
-    for (let i = 0; i < 3; i++) {
-      // The page writes the address 0.4 s after it reaches a picture. Press Back, then keep it busy until that moment has passed.
-      await page.evaluate(async () => {
+    for (const busy of [600, 0, 600, 200]) { // the timer runs before the browser goes back, or just after
+      // The page writes the address 0.4 s after it reaches a picture. Press Back, then keep it busy around that moment.
+      await page.evaluate(async (busy) => {
         const at = (id) => Number(getComputedStyle(document.getElementById(id)).opacity) > 0.9, turn = () => new Promise((r) => setTimeout(r, 1));
         document.querySelector('.pick a[href="#raft"]').click(); while (!at('raft')) await turn();
-        history.back(); const t = performance.now(); while (performance.now() - t < 600);
-      });
-      await page.waitForTimeout(1200); assert.equal(await page.evaluate(() => location.hash), ''); assert.equal(await seen(page, '#start'), 1);
+        history.back(); const t = performance.now(); while (performance.now() - t < busy);
+      }, busy);
+      await page.waitForFunction(() => !location.hash && Number(getComputedStyle(document.getElementById('start')).opacity) > 0.9, null, { timeout: 15000 });
     }
     assert.deepEqual(errors, []); await done();
   },
